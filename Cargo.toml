@@ -1,0 +1,22 @@
+[package]
+name = "magicmtn-provider-createos"
+version = "0.2.1"
+edition = "2024"
+publish = false
+license = "Apache-2.0"
+
+[package.metadata.magicmtn]
+protocol-version = 4
+
+[dependencies]
+anyhow = "1"
+createos = { git = "https://github.com/NodeOps-app/createos-rust-sdk.git" }
+magicmtn-sdk = "=0.1.0"
+magicmtn-provider-framework = "=0.1.0"
+tokio = {version="1", features=["rt","macros","time","sync"]}
+serde_json = "1"
+uuid = "1"
+
+[dev-dependencies]
+magicmtn-provider-framework = {version="=0.1.0",features=["host"]}
+tempfile = "3"
