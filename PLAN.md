@@ -1,6 +1,6 @@
 # CreateOS Sandbox provider for MagicMtn
 
-Ship a provider named `createos` that lets a MagicMtn user configure an API key, launch a Linux computer from a pinned image, execute commands, check its state and terminate it. Start with one tested machine size. Defer inference, web search, file transfer, snapshots, pause/resume and public ingress.
+CreateOS has published [`createos` v0.2.1 on the MagicMtn Registry](https://magicmtn.ai/registry/createos). See the [README](README.md) for installation and usage. Sections 1–3 record the original implementation plan and validation checklist.
 
 ## 1. Prove the CreateOS contract first
 
@@ -50,11 +50,9 @@ Review [client](https://github.com/NodeOps-app/createos-rust-sdk/blob/main/src/c
 3. Configure from a private credentials file and the tested image map. Run `magic provider verify createos --local`. Confirm no VM was created. Launch with `magic computer new --local --provider createos` plus the verified image, size and explicit network mode. Run `magic computer exec --local "$id" -- /bin/pwd` and expect `/computer`.
 4. Verify status, network behavior and timeout cancellation. Terminate with `magic computer terminate --local "$id" --yes`. Check the CreateOS inventory for leftover session labels after success and injected failures. Run expiry separately. Keep live tests opt-in because they incur usage charges.
 
-## 4. Submit to the Registry
+## 4. Verify the published release
 
-- Write a README with supported platforms, prerequisites, image preparation, billing, network limitations, installation, key rotation, a working example and cleanup. Link CONTRIBUTING.md with build, test and packaging instructions.
-- Choose an open-source license, include LICENSE, publish the repository under the approved organization and check signed-out access.
-- Open the [provider submission issue](https://github.com/useMagicMtn/provider-sdk/issues/new?template=provider-submission.yml) titled “CreateOS Sandbox”. Supply the credited organization, description “Run commands in isolated Linux computers on CreateOS Sandbox”, capability **Sandboxing** and public repository root URL. After approval, repeat the walkthrough from a clean registry install.
+From a clean MagicMtn installation, run `magic provider install createos` and confirm the version with `magic provider list`. Repeat the [live walkthrough](README.md#run-a-live-test-with-a-createos-account) with an authorized development account. Creating a VM incurs charges.
 
 ## References
 

@@ -1,34 +1,19 @@
 # CreateOS Sandbox for MagicMtn
 
-Run commands on private Linux VMs using the [CreateOS Rust SDK](https://github.com/NodeOps-app/createos-rust-sdk). This local preview supports computer creation, status, command execution and termination. It requires **explicit unrestricted outbound access**. Public ingress stays off. Restricted requests fail before allocation.
+Create and manage private Linux VMs from MagicMtn and run commands on them through the [CreateOS Rust SDK](https://github.com/NodeOps-app/createos-rust-sdk). CreateOS publishes the provider on the [MagicMtn Registry](https://magicmtn.ai/registry/createos).
 
-Tested on Apple Silicon macOS with MagicMtn CLI 1.6.0. The live CLI test passed installation, configuration, account verification, computer creation, status, command execution and termination. The provider has no Registry listing yet.
+## Install from the MagicMtn Registry
 
-## Build and test without a CreateOS account
-
-The repository contains source code. Build the provider archive on the machine where you plan to run it. You need Git, Rust 1.98 or later with Cargo, Python 3.11+, CMake and a C compiler. The first build downloads dependencies. These tests use a local mock API and a temporary MagicMtn registry. They require no API key or MagicMtn CLI and create no billable VMs.
+Use [MagicMtn CLI](https://github.com/useMagicMtn/magicmtn#install-the-magicmtn-cli) 1.6.0 or later on Apple Silicon macOS or Linux (x86-64 or ARM64). Linux hosts also need the `ca-certificates` package.
 
 ```sh
-git clone https://github.com/NodeOps-app/magicmtn-createos-sandbox.git
-cd magicmtn-createos-sandbox
-cargo test --locked
-package=$(./package.sh)
-echo "$package"
-cargo test --locked --test package -- --ignored
-```
-
-The first test run checks the provider against the mock API. It skips the package test until the archive exists. The last command should report `install_and_discover ... ok`. This confirms that MagicMtn's framework can install the archive and discover the provider. See [CONTRIBUTING.md](CONTRIBUTING.md) for development checks.
-
-## Install with the MagicMtn CLI
-
-Install the [MagicMtn CLI](https://github.com/useMagicMtn/magicmtn#install-the-magicmtn-cli) and use a host supporting protocol 4, credentialed providers and computer egress. Stop the local MagicMtn server first. In the same terminal, run the following commands. If you opened another terminal, return to the repository and run `package=$(./package.sh)` again.
-
-```sh
-magic provider install --file "$package"
+magic provider install createos
 magic provider list
 ```
 
-For version 0.2.1, expect `Installed createos 0.2.1 (macos-aarch64)` followed by `createos 0.2.1` on Apple Silicon. Neither command requires a CreateOS key.
+Installation requires no MagicMtn sign-in or CreateOS API key. To uninstall, run `magic provider uninstall createos`.
+
+Creating a VM requires **explicit unrestricted outbound access**. Public ingress stays off. The provider rejects restricted requests before allocating a VM.
 
 ## Use Devbox without building an image
 
@@ -52,7 +37,7 @@ magic provider verify createos --local
 
 Setup and verification read the account identity without allocating a VM. To rotate a key, repeat configuration for the same CreateOS user.
 
-**The following example creates a billable VM.** Use a workspace that allows unrestricted egress. The CLI returns JSON for each command. Expect exit code 0 and stdout values of `/computer`, `sandbox` and the Pi version. The test VM took about 59 seconds to create.
+**The following example creates a billable VM.** Use a workspace that allows unrestricted egress. Each `magic computer exec` call returns JSON. Expect exit code 0 and stdout values of `/computer`, `sandbox` and the Pi version. The subshell terminates the VM on exit.
 
 ```sh
 (
@@ -78,4 +63,30 @@ For an existing image, set `image` to the pinned OCI reference and `rootfs` to t
 - If creation returns an ambiguous error, check `createos sandbox list --label magicmtn_session=SESSION_UUID` before retrying. Inspect the matching VM and remove it with `createos sandbox rm SANDBOX_ID --yes` if needed. Never replay a command automatically after a transport failure.
 - SSH, file transfer, inference and public ingress are outside this release.
 
-See the [onboarding plan](PLAN.md) for remaining validation and publication steps. Licensed under [Apache 2.0](LICENSE).
+## Build and test from source (optional)
+
+Build the provider archive on the machine where you plan to run it. You need Git, Rust 1.98 or later with Cargo, Python 3.11+, CMake and a C compiler. The first build downloads dependencies. These tests use a local mock API and a temporary MagicMtn registry. They require no API key or MagicMtn CLI and create no billable VMs.
+
+```sh
+git clone https://github.com/NodeOps-app/magicmtn-createos-sandbox.git
+cd magicmtn-createos-sandbox
+cargo test --locked
+package=$(./package.sh)
+echo "$package"
+cargo test --locked --test package -- --ignored
+```
+
+The first test run checks the provider against the mock API. It skips the package test until the archive exists. The last command should report `install_and_discover ... ok`. This confirms that MagicMtn's framework can install the archive and discover the provider. See [CONTRIBUTING.md](CONTRIBUTING.md) for development checks.
+
+### Install the local build
+
+Stop the local MagicMtn server first. In the same terminal, run the following commands. If you opened another terminal, return to the repository and run `package=$(./package.sh)` again.
+
+```sh
+magic provider install --file "$package"
+magic provider list
+```
+
+For version 0.2.1, expect `Installed createos 0.2.1 (macos-aarch64)` followed by `createos 0.2.1` on Apple Silicon. Neither command requires a CreateOS key.
+
+We tested provider 0.2.1 on Apple Silicon macOS with MagicMtn CLI 1.6.0 (local build) and 2.0.0 (Registry install). Both tests covered installation, configuration, account verification, computer creation, status, command execution and termination. See the [provider plan](PLAN.md) for validation steps. Licensed under [Apache 2.0](LICENSE).
